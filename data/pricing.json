@@ -27,6 +27,7 @@
     "xiaomi/mimo-v2.6-flash": "mimo-v2.6-flash",
     "anthropic/claude-opus-5.5": "claude-opus-5-5",
     "anthropic/claude-sonnet-5.5": "claude-sonnet-5-5",
+    "anthropic/claude-sonnet-5.6": "claude-sonnet-5-6",
     "anthropic/claude-haiku-5.5": "claude-haiku-5-5",
     "deepseek/deepseek-v4.1-flash-1214": "deepseek-v4.1-flash-1214",
     "minimax/minimax-m4": "minimax-m4",
@@ -277,6 +278,22 @@
       "schedule": [
         {
           "effective_from": "2026-01-01",
+          "fresh_in": 2.0,
+          "cache_write": 2.5,
+          "cache_read": 0.1,
+          "output": 10.0
+        }
+      ]
+    },
+    "claude-sonnet-5-6": {
+      "label": "Claude Sonnet 5.6",
+      "upstream": {
+        "provider": "models.dev",
+        "id": "openrouter/anthropic/claude-sonnet-5.6"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-12-21",
           "fresh_in": 2.0,
           "cache_write": 2.5,
           "cache_read": 0.1,
