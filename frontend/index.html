@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Token Telemetry</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/>
+            <rect x="7" y="10" width="3.5" height="7" rx="1"/>
+            <rect x="12.5" y="6" width="3.5" height="11" rx="1"/>
+            <rect x="18" y="12" width="3.5" height="5" rx="1"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Agent Token Telemetry</h1>
+          <p class="brand-sub tabular" id="header-subtitle">Loading local metrics...</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="segmented" role="group" aria-label="Telemetry source">
+          <button type="button" class="seg-btn active" data-source="all">All</button>
+          <button type="button" class="seg-btn" data-source="antigravity">Antigravity</button>
+          <button type="button" class="seg-btn" data-source="opencode">OpenCode</button>
+        </div>
+        <div class="segmented" role="group" aria-label="Time window">
+          <button type="button" class="seg-btn" data-window="7d">7d</button>
+          <button type="button" class="seg-btn active" data-window="30d">30d</button>
+          <button type="button" class="seg-btn" data-window="90d">90d</button>
+          <button type="button" class="seg-btn" data-window="all">All</button>
+        </div>
+        <div class="segmented" role="group" aria-label="Metric scope">
+          <button type="button" class="seg-btn active" data-mode="all">All Tokens</button>
+          <button type="button" class="seg-btn" data-mode="non_cached">Non-Cached</button>
+          <button type="button" class="seg-btn" data-mode="cost">Est. Cost ($)</button>
+        </div>
+        <button type="button" class="theme-btn" id="refresh-data-btn" aria-label="Refresh telemetry data">Refresh</button>
+        <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle color theme">
+          <span id="theme-label">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="unpriced-banner" class="callout-note hidden banner-warn"></div>
+    <div id="error-banner" class="callout-note hidden banner-warn"></div>
+    <section class="kpi-grid" id="kpi-grid"></section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="weekly-title">Weekly Token Volume</h2>
+          <p class="card-sub" id="weekly-sub">ISO Mon-Sun UTC. Click any week bar to highlight its days below.</p>
+        </div>
+        <div class="card-right">
+          <button type="button" class="filter-chip hidden" id="week-filter-chip"></button>
+          <div class="legend" id="weekly-legend"></div>
+        </div>
+      </div>
+      <div class="svg-wrap">
+        <svg id="weekly-chart" class="chart" viewBox="0 0 960 320" role="img" aria-label="Weekly token usage stacked bar chart"></svg>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="daily-title">Daily Token Timeline</h2>
+          <p class="card-sub" id="daily-sub">Calendar days in UTC (zero-filled on inactive days) with 7-day trailing moving average.</p>
+        </div>
+        <div class="card-right">
+          <div class="legend" id="daily-legend"></div>
+        </div>
+      </div>
+      <div class="svg-wrap">
+        <svg id="daily-chart" class="chart" viewBox="0 0 960 285" role="img" aria-label="Daily token usage timeline"></svg>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Model Mix</h2>
+            <p class="card-sub" id="model-sub">Share across labeled planner turns.</p>
+          </div>
+          <div class="segmented" role="group" aria-label="Model metric sort">
+            <button type="button" class="seg-btn active" data-model-sort="total">Total</button>
+            <button type="button" class="seg-btn" data-model-sort="non_cached">Non-Cached</button>
+            <button type="button" class="seg-btn" data-model-sort="output">Output</button>
+            <button type="button" class="seg-btn" data-model-sort="cost_usd">Cost</button>
+          </div>
+        </div>
+        <div class="model-list" id="model-list"></div>
+        <div class="callout-note" id="model-note"></div>
+      </div>
+
+      <div class="card split-stack">
+        <div>
+          <div class="card-header" style="margin-bottom: 10px;">
+            <div>
+              <h2 class="card-title">Subagent Share &amp; Call Efficiency</h2>
+              <p class="card-sub">Root conversation vs delegated subagent share per week.</p>
+            </div>
+            <span class="pill pill-sub tabular" id="overall-sub-pill">0% subagent</span>
+          </div>
+          <div class="sub-bars" id="subagent-bars"></div>
+        </div>
+
+        <div class="mini-stats" id="efficiency-stats"></div>
+
+        <hr class="section-divider">
+
+        <div>
+          <div class="heat-header">
+            <div>
+              <h2 class="card-title" style="font-size: 0.92rem;">Activity Rhythm (UTC)</h2>
+              <p class="card-sub" id="heat-sub">7x24 hour intensity across active telemetry.</p>
+            </div>
+            <div class="heat-scale">
+              <span>Low</span>
+              <span class="heat-box" style="background: var(--heat-0);"></span>
+              <span class="heat-box" style="background: var(--heat-1);"></span>
+              <span class="heat-box" style="background: var(--heat-2);"></span>
+              <span class="heat-box" style="background: var(--heat-3);"></span>
+              <span class="heat-box" style="background: var(--heat-4);"></span>
+              <span>High</span>
+            </div>
+          </div>
+          <div class="svg-wrap">
+            <svg id="heatmap-chart" class="chart" viewBox="0 0 532 152" role="img" aria-label="Day of week and hour UTC activity heatmap"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Weekly Summary</h2>
+          <p class="card-sub">Click a row to filter the daily timeline. Asterisk (*) indicates partial current week or window-clipped leading week.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="weekly-table">
+          <thead>
+            <tr>
+              <th>Week</th>
+              <th class="left">Dates (UTC)</th>
+              <th>Convs</th>
+              <th>Calls</th>
+              <th>Total</th>
+              <th>Fresh In</th>
+              <th>Cache Read</th>
+              <th>Output</th>
+              <th>Non-Cached</th>
+              <th>Est. Cost</th>
+              <th>Cache %</th>
+              <th>Subagent %</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Top Sessions &amp; Conversations</h2>
+          <p class="card-sub" id="conv-sub">Top 30 sessions by cumulative tokens.</p>
+        </div>
+        <div class="card-right">
+          <input type="search" class="search-input" id="conv-search" placeholder="Filter by title, ID, source, or model...">
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="conv-table">
+          <thead>
+            <tr>
+              <th class="sortable left" data-sort="title">Conversation</th>
+              <th class="left">Depth</th>
+              <th class="left">Model</th>
+              <th class="sortable" data-sort="last_date">Date</th>
+              <th class="sortable" data-sort="calls">Calls</th>
+              <th class="sortable" data-sort="total">Total</th>
+              <th class="sortable" data-sort="non_cached">Non-Cached</th>
+              <th class="sortable" data-sort="output">Output</th>
+              <th class="sortable" data-sort="cost_usd">Est. Cost</th>
+              <th class="sortable" data-sort="cache_hit_pct">Cache %</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div id="footer-note">
+        Total = Fresh In + Cache Read + Output. CHECKPOINT compaction calls included. Timestamps in UTC.
+      </div>
+      <div class="refresh-box">
+        <code class="refresh-code" id="refresh-cmd">bin/token-usage refresh</code>
+        <button type="button" class="copy-btn" id="copy-cmd">Copy</button>
+      </div>
+    </footer>
+  </main>
+
+  <div class="tooltip" id="tooltip" role="status" aria-hidden="true"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

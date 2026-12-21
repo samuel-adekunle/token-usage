@@ -1,0 +1,15 @@
+{
+  "name": "token-usage-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "mkdir -p ../internal/server/static && bun build src/app.ts --outfile ../internal/server/static/app.js --target browser --minify && cp index.html ../internal/server/static/index.html && cp styles.css ../internal/server/static/styles.css && cp icon.svg ../internal/server/static/icon.svg",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.8.0"
+  }
+}
