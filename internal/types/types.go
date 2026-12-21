@@ -140,10 +140,11 @@ type PricingConfig struct {
 }
 
 type NormalizedRate struct {
-	FreshIn    float64
-	CacheRead  float64
-	Output     float64
-	CacheWrite *float64
+	FreshIn          float64
+	CacheRead        float64
+	CacheReadOmitted bool
+	Output           float64
+	CacheWrite       *float64
 }
 
 type StepCost struct {

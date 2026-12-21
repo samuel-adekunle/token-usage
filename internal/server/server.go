@@ -274,7 +274,7 @@ func NewHTTPServer(cfg Config) *http.Server {
 		Handler:           NewHandler(cfg),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
-		WriteTimeout:      90 * time.Second,
+		WriteTimeout:      150 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
 }
@@ -406,17 +406,72 @@ func writeJSON(w http.ResponseWriter, status int, body any, headOnly bool) int {
 	return writeBytes(w, status, "application/json; charset=utf-8", encoded, headOnly)
 }
 
+func splitRequestHost(rawHost string) (string, string, bool) {
+	rawHost = strings.TrimSpace(rawHost)
+	if rawHost == "" || strings.ContainsAny(rawHost, "@/?#\\ \t\r\n") {
+		return "", "", false
+	}
+	if h, p, err := net.SplitHostPort(rawHost); err == nil {
+		return strings.ToLower(strings.Trim(h, "[]")), p, h != ""
+	}
+	if strings.HasPrefix(rawHost, "[") && strings.HasSuffix(rawHost, "]") {
+		inner := strings.Trim(rawHost, "[]")
+		if net.ParseIP(inner) == nil {
+			return "", "", false
+		}
+		return strings.ToLower(inner), "", true
+	}
+	return strings.ToLower(rawHost), "", true
+}
+
+func isAllowedHost(r *http.Request, extra []allowedOrigin) bool {
+	host, port, ok := splitRequestHost(r.Host)
+	if !ok {
+		return false
+	}
+	if loopbackOriginHosts[host] {
+		return true
+	}
+	for _, ao := range extra {
+		if host != ao.host {
+			continue
+		}
+		if port == "" || port == ao.port {
+			return true
+		}
+	}
+	return false
+}
+
+func setSecurityHeaders(w http.ResponseWriter) {
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("X-Frame-Options", "DENY")
+	w.Header().Set("Referrer-Policy", "no-referrer")
+}
+
+func writeMethodNotAllowed(w http.ResponseWriter, allow, msg string, headOnly bool) int {
+	w.Header().Set("Allow", allow)
+	return writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": msg}, headOnly)
+}
+
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	setSecurityHeaders(w)
 	pathname := r.URL.Path
 	method := strings.ToUpper(r.Method)
 	isRead := method == http.MethodGet || method == http.MethodHead
 	headOnly := method == http.MethodHead
 
+	if !isAllowedHost(r, h.allowedOrigins) {
+		status := writeJSON(w, http.StatusForbidden, map[string]string{"error": "Forbidden host header"}, headOnly)
+		h.logRequest(r, status)
+		return
+	}
+
 	var status int
 	switch {
 	case pathname == "/health":
 		if !isRead {
-			status = writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "Method not allowed"}, false)
+			status = writeMethodNotAllowed(w, "GET, HEAD", "Method not allowed", headOnly)
 		} else {
 			var mtime any = nil
 			if info, err := os.Stat(h.cfg.SnapshotPath); err == nil {
@@ -438,7 +493,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	case pathname == "/api/data":
 		if !isRead {
-			status = writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "Method not allowed"}, false)
+			status = writeMethodNotAllowed(w, "GET, HEAD", "Method not allowed", headOnly)
 		} else {
 			rawSource := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("source")))
 			if rawSource == "" {
@@ -492,7 +547,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	case pathname == "/api/refresh":
 		if method != http.MethodPost {
-			status = writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "Method not allowed; use POST"}, false)
+			status = writeMethodNotAllowed(w, "POST", "Method not allowed; use POST", headOnly)
 		} else if !isAllowedOrigin(r, h.allowedOrigins) {
 			status = writeJSON(w, http.StatusForbidden, map[string]any{
 				"ok":    false,
@@ -543,7 +598,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	default:
 		if spec, ok := staticFiles[pathname]; ok {
 			if !isRead {
-				status = writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "Method not allowed"}, false)
+				status = writeMethodNotAllowed(w, "GET, HEAD", "Method not allowed", headOnly)
 			} else {
 				var data []byte
 				var err error

@@ -63,7 +63,7 @@ func withMaterializedSQLite[T any](
 		return zero, err
 	}
 	dir := filepath.Dir(absDBPath)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return zero, err
 	}
 
@@ -113,10 +113,10 @@ func withMaterializedSQLite[T any](
 		return zero, err
 	}
 
-	if f, err := os.OpenFile(tmpDB, os.O_RDWR, 0o644); err != nil {
+	if f, err := os.OpenFile(tmpDB, os.O_RDWR, 0o600); err != nil {
 		return zero, err
 	} else {
-		if err := f.Chmod(0o644); err != nil {
+		if err := f.Chmod(0o600); err != nil {
 			_ = f.Close()
 			return zero, err
 		}

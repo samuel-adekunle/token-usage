@@ -259,16 +259,40 @@ func TestDashboardHTTPServer(t *testing.T) {
 		t.Fatalf("refreshCount=%d, want 6", refreshCount.Load())
 	}
 
-	// Method checks.
+	// Method checks & Allow header + HEAD 405 body suppression.
 	r1, _ := http.Get(ts.URL + "/api/refresh")
 	_ = r1.Body.Close()
-	if r1.StatusCode != 405 {
-		t.Fatalf("GET /api/refresh = %d, want 405", r1.StatusCode)
+	if r1.StatusCode != 405 || r1.Header.Get("Allow") != "POST" {
+		t.Fatalf("GET /api/refresh = %d Allow=%q, want 405 POST", r1.StatusCode, r1.Header.Get("Allow"))
+	}
+	hrReq, _ := http.NewRequest(http.MethodHead, ts.URL+"/api/refresh", nil)
+	hr, _ := http.DefaultClient.Do(hrReq)
+	hrBody, _ := io.ReadAll(hr.Body)
+	_ = hr.Body.Close()
+	if hr.StatusCode != 405 || hr.Header.Get("Allow") != "POST" || len(hrBody) != 0 {
+		t.Fatalf("HEAD /api/refresh = %d Allow=%q len=%d, want 405 POST empty body", hr.StatusCode, hr.Header.Get("Allow"), len(hrBody))
 	}
 	r2, _ := http.Post(ts.URL+"/health", "application/json", nil)
 	_ = r2.Body.Close()
-	if r2.StatusCode != 405 {
-		t.Fatalf("POST /health = %d, want 405", r2.StatusCode)
+	if r2.StatusCode != 405 || r2.Header.Get("Allow") != "GET, HEAD" {
+		t.Fatalf("POST /health = %d Allow=%q, want 405 GET, HEAD", r2.StatusCode, r2.Header.Get("Allow"))
+	}
+
+	// Host allowlist & security headers on GET routes.
+	badHostReq, _ := http.NewRequest(http.MethodGet, ts.URL+"/health", nil)
+	badHostReq.Host = "evil.example:8787"
+	badHostResp, err := http.DefaultClient.Do(badHostReq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = badHostResp.Body.Close()
+	if badHostResp.StatusCode != http.StatusForbidden {
+		t.Fatalf("GET /health evil host = %d, want 403", badHostResp.StatusCode)
+	}
+	if badHostResp.Header.Get("X-Content-Type-Options") != "nosniff" ||
+		badHostResp.Header.Get("X-Frame-Options") != "DENY" ||
+		badHostResp.Header.Get("Referrer-Policy") != "no-referrer" {
+		t.Fatalf("missing security headers on 403: %v", badHostResp.Header)
 	}
 }
 

@@ -3,6 +3,7 @@ package pricing
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -23,9 +24,23 @@ const (
 	ModelsDevURL            = "https://models.dev/api.json"
 	PricingCheckTTLSec      = 86400
 	PricingRetryBackoffSec  = 3600
-	defaultFetchTimeout     = 4 * time.Second
+	defaultFetchTimeout     = 15 * time.Second
 	maxUpstreamResponseSize = 64 << 20 // 64 MiB defensive cap for models.dev/api.json
 )
+
+var upstreamHTTPClient = &http.Client{
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 10 {
+			return errors.New("stopped after 10 redirects")
+		}
+		for _, prev := range via {
+			if strings.EqualFold(prev.URL.Scheme, "https") && !strings.EqualFold(req.URL.Scheme, "https") {
+				return fmt.Errorf("refusing redirect downgrade from %s to %s", prev.URL.Scheme, req.URL.Scheme)
+			}
+		}
+		return nil
+	},
+}
 
 var tzSuffixRe = regexp.MustCompile(`(?i)([zZ]|[+-]\d{2}:?\d{2})$`)
 var tzNoColonRe = regexp.MustCompile(`([+-]\d{2})(\d{2})$`)
@@ -92,7 +107,7 @@ func ReadLedger(ledgerPath string) types.PricingLedger {
 
 func WriteFileAtomic(targetPath string, content []byte) error {
 	dir := filepath.Dir(targetPath)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
 	base := filepath.Base(targetPath)
@@ -107,7 +122,7 @@ func WriteFileAtomic(targetPath string, content []byte) error {
 			_ = os.Remove(tmpPath)
 		}
 	}()
-	if err := tmp.Chmod(0o644); err != nil {
+	if err := tmp.Chmod(0o600); err != nil {
 		_ = tmp.Close()
 		return err
 	}
@@ -160,7 +175,7 @@ func DefaultFetchJSONURL(ctx context.Context, url string, timeout time.Duration)
 	req.Header.Set("User-Agent", "token-usage/1.0")
 	req.Header.Set("Accept", "application/json")
 
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := upstreamHTTPClient.Do(req)
 	if err != nil {
 		return nil, err
 	}
@@ -288,16 +303,23 @@ func ExtractUpstreamRate(specUpstream types.UpstreamSpec, catalogs UpstreamCatal
 			return nil
 		}
 		cacheRead := freshIn
+		cacheReadOmitted := true
 		cacheObj := asMap(inObj["cache"])
-		if cacheObj != nil && cacheObj["read"] != nil {
-			if cr, ok := asFloat(cacheObj["read"]); ok {
+		if cacheObj != nil {
+			if rawCR, hasCR := cacheObj["read"]; hasCR && rawCR != nil {
+				cr, ok := asFloat(rawCR)
+				if !ok {
+					return nil
+				}
 				cacheRead = cr
+				cacheReadOmitted = false
 			}
 		}
 		rate := &types.NormalizedRate{
-			FreshIn:   freshIn,
-			CacheRead: cacheRead,
-			Output:    output,
+			FreshIn:          freshIn,
+			CacheRead:        cacheRead,
+			CacheReadOmitted: cacheReadOmitted,
+			Output:           output,
 		}
 		if cacheObj != nil && cacheObj["write"] != nil {
 			if cw, ok := asFloat(cacheObj["write"]); ok && cw > 0 {
@@ -329,15 +351,20 @@ func ExtractUpstreamRate(specUpstream types.UpstreamSpec, catalogs UpstreamCatal
 			return nil
 		}
 		cacheRead := freshIn
-		if cost["cache_read"] != nil {
-			if cr, ok := asFloat(cost["cache_read"]); ok {
-				cacheRead = cr
+		cacheReadOmitted := true
+		if rawCR, hasCR := cost["cache_read"]; hasCR && rawCR != nil {
+			cr, ok := asFloat(rawCR)
+			if !ok {
+				return nil
 			}
+			cacheRead = cr
+			cacheReadOmitted = false
 		}
 		rate := &types.NormalizedRate{
-			FreshIn:   freshIn,
-			CacheRead: cacheRead,
-			Output:    output,
+			FreshIn:          freshIn,
+			CacheRead:        cacheRead,
+			CacheReadOmitted: cacheReadOmitted,
+			Output:           output,
 		}
 		if cost["cache_write"] != nil {
 			if cw, ok := asFloat(cost["cache_write"]); ok && cw > 0 {
@@ -378,6 +405,12 @@ func ValidateRateTransition(liveRate types.NormalizedRate, currentEntry *types.R
 	}
 
 	if currentEntry != nil && !allowLargeJump {
+		if liveRate.CacheReadOmitted && currentEntry.CacheRead < currentEntry.FreshIn-1e-9 {
+			return false, fmt.Sprintf("upstream omitted cache_read while active cache_read (%v) < fresh_in (%v)", currentEntry.CacheRead, currentEntry.FreshIn)
+		}
+		if liveRate.CacheWrite != nil && *liveRate.CacheWrite > 5*liveRate.FreshIn+1e-9 {
+			return false, fmt.Sprintf("cache_write (%v) exceeds 5x fresh_in (%v); run sync-pricing --force if intentional", *liveRate.CacheWrite, liveRate.FreshIn)
+		}
 		checks := []struct {
 			key  string
 			oldV float64
@@ -385,6 +418,20 @@ func ValidateRateTransition(liveRate types.NormalizedRate, currentEntry *types.R
 		}{
 			{"fresh_in", currentEntry.FreshIn, liveRate.FreshIn},
 			{"output", currentEntry.Output, liveRate.Output},
+		}
+		if currentEntry.CacheRead > 0 {
+			checks = append(checks, struct {
+				key  string
+				oldV float64
+				newV float64
+			}{"cache_read", currentEntry.CacheRead, liveRate.CacheRead})
+		}
+		if currentEntry.CacheWrite != nil && *currentEntry.CacheWrite > 0 && liveRate.CacheWrite != nil && *liveRate.CacheWrite > 0 {
+			checks = append(checks, struct {
+				key  string
+				oldV float64
+				newV float64
+			}{"cache_write", *currentEntry.CacheWrite, *liveRate.CacheWrite})
 		}
 		for _, c := range checks {
 			if c.oldV > 0 {
@@ -549,7 +596,9 @@ func MaybeRefreshPricingLedger(ctx context.Context, rawPricing types.RawPricing,
 		ledger.LastCheckedUTC = nowISO
 		ledger.LastCheckOK = &okFalse
 		ledger.LastError = err.Error()
-		_ = WriteLedger(ledgerPath, ledger)
+		if werr := WriteLedger(ledgerPath, ledger); werr != nil {
+			fmt.Fprintf(os.Stderr, "pricing: warning: failed writing ledger %q: %v\n", ledgerPath, werr)
+		}
 		return ledger
 	}
 
@@ -615,7 +664,9 @@ func MaybeRefreshPricingLedger(ctx context.Context, rawPricing types.RawPricing,
 	ledger.LastCheckOK = &okTrue
 	ledger.LastError = ""
 	ledger.Anomalies = anomalies
-	_ = WriteLedger(ledgerPath, ledger)
+	if werr := WriteLedger(ledgerPath, ledger); werr != nil {
+		fmt.Fprintf(os.Stderr, "pricing: warning: failed writing ledger %q: %v\n", ledgerPath, werr)
+	}
 	return ledger
 }
 
@@ -1083,7 +1134,11 @@ func SyncPricing(ctx context.Context, pricingPath, ledgerPath string, opts SyncP
 			Models:         preservedModels,
 			Anomalies:      anomalies,
 		}
-		_ = WriteLedger(ledgerPath, newLedger)
+		if werr := WriteLedger(ledgerPath, newLedger); werr != nil {
+			msg := fmt.Sprintf("failed writing ledger %q: %v", ledgerPath, werr)
+			anomalies = append(anomalies, msg)
+			lines = append(lines, "", "Error: "+msg)
+		}
 	}
 
 	exitCode := 0

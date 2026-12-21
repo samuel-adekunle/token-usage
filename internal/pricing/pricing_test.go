@@ -335,9 +335,10 @@ func TestSyncPricingPreservesOver200KAndBlockedEntries(t *testing.T) {
 	}
 }
 
-func TestWriteFileAtomicMode0644(t *testing.T) {
+func TestWriteFileAtomicMode0600AndValidationAdditions(t *testing.T) {
 	tmp := t.TempDir()
-	target := filepath.Join(tmp, "sub", "out.json")
+	dir := filepath.Join(tmp, "sub")
+	target := filepath.Join(dir, "out.json")
 	if err := WriteFileAtomic(target, []byte(`{"ok":true}`)); err != nil {
 		t.Fatal(err)
 	}
@@ -345,7 +346,69 @@ func TestWriteFileAtomicMode0644(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if perm := info.Mode().Perm(); perm != 0o644 {
-		t.Fatalf("got perm %o, want 0644", perm)
+	if perm := info.Mode().Perm(); perm != 0o600 {
+		t.Fatalf("got file perm %o, want 0600", perm)
+	}
+	dinfo, err := os.Stat(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if perm := dinfo.Mode().Perm(); perm != 0o700 {
+		t.Fatalf("got dir perm %o, want 0700", perm)
+	}
+
+	// Malformed present cache_read is rejected; omitted cache_read sets CacheReadOmitted.
+	cat := UpstreamCatalogs{
+		OCCatalog: map[string]map[string]any{
+			"bad-cr": {
+				"cost": map[string]any{
+					"text": map[string]any{
+						"input":  map[string]any{"price": 2.0, "cache": map[string]any{"read": "nope"}},
+						"output": map[string]any{"price": 10.0},
+					},
+				},
+			},
+			"omit-cr": {
+				"cost": map[string]any{
+					"text": map[string]any{
+						"input":  map[string]any{"price": 2.0},
+						"output": map[string]any{"price": 10.0},
+					},
+				},
+			},
+		},
+		ModelsDevCatalog: map[string]any{
+			"prov": map[string]any{
+				"models": map[string]any{
+					"bad": map[string]any{
+						"cost": map[string]any{"input": 2.0, "output": 10.0, "cache_read": "invalid"},
+					},
+				},
+			},
+		},
+	}
+	if got := ExtractUpstreamRate(types.UpstreamSpec{Provider: "opencode", ID: "bad-cr"}, cat); got != nil {
+		t.Fatalf("expected nil for malformed opencode cache.read, got %+v", got)
+	}
+	if got := ExtractUpstreamRate(types.UpstreamSpec{Provider: "models.dev", ID: "prov/bad"}, cat); got != nil {
+		t.Fatalf("expected nil for malformed models.dev cache_read, got %+v", got)
+	}
+	omitted := ExtractUpstreamRate(types.UpstreamSpec{Provider: "opencode", ID: "omit-cr"}, cat)
+	if omitted == nil || !omitted.CacheReadOmitted {
+		t.Fatalf("expected CacheReadOmitted=true, got %+v", omitted)
+	}
+	curLowCR := &types.RateScheduleEntry{EffectiveFrom: "2026-01-01", FreshIn: 2.0, CacheRead: 0.2, Output: 10.0}
+	if ok, _ := ValidateRateTransition(*omitted, curLowCR, false); ok {
+		t.Fatalf("expected omitted cache_read to be rejected when active cache_read < fresh_in")
+	}
+
+	// Cache_read 10x jump and cache_write > 5*fresh_in / 10x jump blocked.
+	if ok, _ := ValidateRateTransition(types.NormalizedRate{FreshIn: 2.0, CacheRead: 2.0, Output: 10.0}, &types.RateScheduleEntry{FreshIn: 2.0, CacheRead: 0.1, Output: 10.0}, false); ok {
+		t.Fatalf("expected 20x cache_read jump blocked")
+	}
+	cwOld := 2.5
+	cwBig := 12.0
+	if ok, _ := ValidateRateTransition(types.NormalizedRate{FreshIn: 2.0, CacheRead: 0.2, CacheWrite: &cwBig, Output: 10.0}, &types.RateScheduleEntry{FreshIn: 2.0, CacheRead: 0.2, CacheWrite: &cwOld, Output: 10.0}, false); ok {
+		t.Fatalf("expected cache_write > 5*fresh_in blocked")
 	}
 }

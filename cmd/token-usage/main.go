@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -481,11 +482,21 @@ func resolvePublicURL(port int) string {
 }
 
 func isNonLoopbackPublicURL(raw string) bool {
-	if raw == "" {
+	s := strings.TrimSpace(raw)
+	if s == "" {
 		return false
 	}
-	lower := strings.ToLower(raw)
-	return !strings.Contains(lower, "://127.0.0.1") && !strings.Contains(lower, "://localhost") && !strings.Contains(lower, "://[::1]")
+	u, err := url.Parse(s)
+	if err != nil || u.Opaque != "" || u.Host == "" {
+		return false
+	}
+	host := strings.ToLower(strings.Trim(u.Hostname(), "[]"))
+	switch host {
+	case "127.0.0.1", "localhost", "::1":
+		return false
+	default:
+		return host != ""
+	}
 }
 
 func caddyActive() bool {
