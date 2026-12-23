@@ -412,3 +412,40 @@ func TestWriteFileAtomicMode0600AndValidationAdditions(t *testing.T) {
 		t.Fatalf("expected cache_write > 5*fresh_in blocked")
 	}
 }
+
+func TestOpenCodeGoUpstreamCatalog(t *testing.T) {
+	var seenURL string
+	fetcher := func(_ context.Context, url string, _ time.Duration) (map[string]any, error) {
+		seenURL = url
+		return map[string]any{
+			"data": []any{
+				map[string]any{
+					"id": "deepseek-v4.1-flash",
+					"cost": map[string]any{
+						"text": map[string]any{
+							"input":  map[string]any{"price": 0.15, "cache": map[string]any{"read": 0.003}},
+							"output": map[string]any{"price": 0.6},
+						},
+					},
+				},
+			},
+		}, nil
+	}
+	raw := types.RawPricing{Models: map[string]*types.RawModelSpec{
+		"go-x": {Upstream: &types.UpstreamSpec{Provider: "opencode-go", ID: "deepseek-v4.1-flash"}},
+	}}
+	catalogs, err := FetchUpstreamCatalogs(context.Background(), raw, fetcher)
+	if err != nil {
+		t.Fatalf("FetchUpstreamCatalogs: %v", err)
+	}
+	if seenURL != OpenCodeGoModelsURL {
+		t.Fatalf("fetched URL = %q, want %q", seenURL, OpenCodeGoModelsURL)
+	}
+	rate := ExtractUpstreamRate(*raw.Models["go-x"].Upstream, catalogs)
+	if rate == nil || rate.FreshIn != 0.15 || rate.CacheRead != 0.003 || rate.Output != 0.6 {
+		t.Fatalf("unexpected Go rate: %+v", rate)
+	}
+	if rate.CacheWrite != nil {
+		t.Fatalf("expected no cache_write, got %v", *rate.CacheWrite)
+	}
+}

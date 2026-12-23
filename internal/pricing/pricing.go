@@ -21,6 +21,7 @@ import (
 
 const (
 	OpenCodeModelsURL       = "https://opencode.ai/inference/v1/models"
+	OpenCodeGoModelsURL     = "https://opencode.ai/inference/go/v1/models"
 	ModelsDevURL            = "https://models.dev/api.json"
 	PricingCheckTTLSec      = 86400
 	PricingRetryBackoffSec  = 3600
@@ -203,7 +204,26 @@ func DefaultFetchJSONURL(ctx context.Context, url string, timeout time.Duration)
 
 type UpstreamCatalogs struct {
 	OCCatalog        map[string]map[string]any
+	OCGoCatalog      map[string]map[string]any
 	ModelsDevCatalog map[string]any
+}
+
+func fetchOpenCodeCatalog(ctx context.Context, url string, fetcher JSONFetcher) (map[string]map[string]any, error) {
+	payload, err := fetcher(ctx, url, defaultFetchTimeout)
+	if err != nil {
+		return nil, err
+	}
+	catalog := map[string]map[string]any{}
+	if items, ok := payload["data"].([]any); ok {
+		for _, rawItem := range items {
+			if rec, ok := rawItem.(map[string]any); ok {
+				if id, ok := rec["id"].(string); ok && id != "" {
+					catalog[id] = rec
+				}
+			}
+		}
+	}
+	return catalog, nil
 }
 
 func FetchUpstreamCatalogs(ctx context.Context, rawPricing types.RawPricing, fetcher JSONFetcher) (UpstreamCatalogs, error) {
@@ -219,23 +239,24 @@ func FetchUpstreamCatalogs(ctx context.Context, rawPricing types.RawPricing, fet
 
 	out := UpstreamCatalogs{
 		OCCatalog:        map[string]map[string]any{},
+		OCGoCatalog:      map[string]map[string]any{},
 		ModelsDevCatalog: map[string]any{},
 	}
 
 	if providersNeeded["opencode"] {
-		payload, err := fetcher(ctx, OpenCodeModelsURL, defaultFetchTimeout)
+		catalog, err := fetchOpenCodeCatalog(ctx, OpenCodeModelsURL, fetcher)
 		if err != nil {
 			return out, err
 		}
-		if items, ok := payload["data"].([]any); ok {
-			for _, rawItem := range items {
-				if rec, ok := rawItem.(map[string]any); ok {
-					if id, ok := rec["id"].(string); ok && id != "" {
-						out.OCCatalog[id] = rec
-					}
-				}
-			}
+		out.OCCatalog = catalog
+	}
+
+	if providersNeeded["opencode-go"] {
+		catalog, err := fetchOpenCodeCatalog(ctx, OpenCodeGoModelsURL, fetcher)
+		if err != nil {
+			return out, err
 		}
+		out.OCGoCatalog = catalog
 	}
 
 	if providersNeeded["models.dev"] {
@@ -275,6 +296,52 @@ func asFloat(val any) (float64, bool) {
 	}
 }
 
+func extractOpenCodeRate(item map[string]any) *types.NormalizedRate {
+	if item == nil {
+		return nil
+	}
+	costText := asMap(asMap(item["cost"])["text"])
+	inObj := asMap(costText["input"])
+	outObj := asMap(costText["output"])
+	if inObj == nil || outObj == nil {
+		return nil
+	}
+	if inObj["price"] == nil || outObj["price"] == nil {
+		return nil
+	}
+	freshIn, okIn := asFloat(inObj["price"])
+	output, okOut := asFloat(outObj["price"])
+	if !okIn || !okOut {
+		return nil
+	}
+	cacheRead := freshIn
+	cacheReadOmitted := true
+	cacheObj := asMap(inObj["cache"])
+	if cacheObj != nil {
+		if rawCR, hasCR := cacheObj["read"]; hasCR && rawCR != nil {
+			cr, ok := asFloat(rawCR)
+			if !ok {
+				return nil
+			}
+			cacheRead = cr
+			cacheReadOmitted = false
+		}
+	}
+	rate := &types.NormalizedRate{
+		FreshIn:          freshIn,
+		CacheRead:        cacheRead,
+		CacheReadOmitted: cacheReadOmitted,
+		Output:           output,
+	}
+	if cacheObj != nil && cacheObj["write"] != nil {
+		if cw, ok := asFloat(cacheObj["write"]); ok && cw > 0 {
+			cwCopy := cw
+			rate.CacheWrite = &cwCopy
+		}
+	}
+	return rate
+}
+
 func ExtractUpstreamRate(specUpstream types.UpstreamSpec, catalogs UpstreamCatalogs) *types.NormalizedRate {
 	provider := strings.TrimSpace(specUpstream.Provider)
 	targetID := strings.TrimSpace(specUpstream.ID)
@@ -284,50 +351,9 @@ func ExtractUpstreamRate(specUpstream types.UpstreamSpec, catalogs UpstreamCatal
 
 	switch provider {
 	case "opencode":
-		item := catalogs.OCCatalog[targetID]
-		if item == nil {
-			return nil
-		}
-		costText := asMap(asMap(item["cost"])["text"])
-		inObj := asMap(costText["input"])
-		outObj := asMap(costText["output"])
-		if inObj == nil || outObj == nil {
-			return nil
-		}
-		if inObj["price"] == nil || outObj["price"] == nil {
-			return nil
-		}
-		freshIn, okIn := asFloat(inObj["price"])
-		output, okOut := asFloat(outObj["price"])
-		if !okIn || !okOut {
-			return nil
-		}
-		cacheRead := freshIn
-		cacheReadOmitted := true
-		cacheObj := asMap(inObj["cache"])
-		if cacheObj != nil {
-			if rawCR, hasCR := cacheObj["read"]; hasCR && rawCR != nil {
-				cr, ok := asFloat(rawCR)
-				if !ok {
-					return nil
-				}
-				cacheRead = cr
-				cacheReadOmitted = false
-			}
-		}
-		rate := &types.NormalizedRate{
-			FreshIn:          freshIn,
-			CacheRead:        cacheRead,
-			CacheReadOmitted: cacheReadOmitted,
-			Output:           output,
-		}
-		if cacheObj != nil && cacheObj["write"] != nil {
-			if cw, ok := asFloat(cacheObj["write"]); ok && cw > 0 {
-				cwCopy := cw
-				rate.CacheWrite = &cwCopy
-			}
-		}
-		return rate
+		return extractOpenCodeRate(catalogs.OCCatalog[targetID])
+	case "opencode-go":
+		return extractOpenCodeRate(catalogs.OCGoCatalog[targetID])
 
 	case "models.dev":
 		slashIdx := strings.IndexByte(targetID, '/')
