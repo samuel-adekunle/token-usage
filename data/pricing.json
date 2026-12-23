@@ -24,6 +24,16 @@
     "tencent/hy4-flash": "hy4-flash",
     "opencode/mimo-v2.6-flash-free": "mimo-v2.6-flash",
     "mimo-v2.6-flash-free": "mimo-v2.6-flash",
+    "opencode-go/deepseek-v4.1-flash": "go-deepseek-v4.1-flash",
+    "opencode-go/deepseek-v4-pro": "go-deepseek-v4-pro",
+    "opencode-go/glm-5.3": "go-glm-5.3",
+    "opencode-go/glm-5.3-flash": "go-glm-5.3-flash",
+    "opencode-go/glm-5.4": "go-glm-5.4",
+    "opencode-go/hy4": "go-hy4",
+    "opencode-go/hy4-flash": "go-hy4-flash",
+    "opencode-go/kimi-k3.1-pro": "go-kimi-k3.1-pro",
+    "opencode-go/kimi-k3.2-flash": "go-kimi-k3.2-flash",
+    "opencode-go/minimax-m4": "go-minimax-m4",
     "xiaomi/mimo-v2.6-flash": "mimo-v2.6-flash",
     "anthropic/claude-opus-5.5": "claude-opus-5-5",
     "anthropic/claude-sonnet-5.5": "claude-sonnet-5-5",
@@ -332,6 +342,126 @@
           "cache_read": 0.003,
           "output": 0.281,
           "note": "Upstream PAYG list rate (models.dev tencent/hy4-flash)"
+        }
+      ]
+    },
+    "go-deepseek-v4.1-flash": {
+      "label": "DeepSeek V4.1 Flash (OpenCode Go)",
+      "schedule": [
+        {
+          "effective_from": "2026-12-23",
+          "fresh_in": 0.15,
+          "cache_read": 0.003,
+          "output": 0.6,
+          "note": "OpenCode Go list rate"
+        }
+      ]
+    },
+    "go-deepseek-v4-pro": {
+      "label": "DeepSeek V4 Pro (OpenCode Go)",
+      "schedule": [
+        {
+          "effective_from": "2026-12-23",
+          "fresh_in": 0.66,
+          "cache_read": 0.022,
+          "output": 1.98,
+          "note": "OpenCode Go list rate"
+        }
+      ]
+    },
+    "go-glm-5.3": {
+      "label": "GLM-5.3 (OpenCode Go)",
+      "schedule": [
+        {
+          "effective_from": "2026-12-23",
+          "fresh_in": 1.4,
+          "cache_read": 0.26,
+          "output": 4.4,
+          "note": "OpenCode Go list rate"
+        }
+      ]
+    },
+    "go-glm-5.3-flash": {
+      "label": "GLM-5.3 Flash (OpenCode Go)",
+      "schedule": [
+        {
+          "effective_from": "2026-12-23",
+          "fresh_in": 0.15,
+          "cache_read": 0.03,
+          "output": 0.5,
+          "note": "OpenCode Go list rate"
+        }
+      ]
+    },
+    "go-glm-5.4": {
+      "label": "GLM-5.4 (OpenCode Go)",
+      "schedule": [
+        {
+          "effective_from": "2026-12-23",
+          "fresh_in": 1.4,
+          "cache_read": 0.26,
+          "output": 4.4,
+          "note": "OpenCode Go list rate"
+        }
+      ]
+    },
+    "go-hy4": {
+      "label": "Tencent Hy4 (OpenCode Go)",
+      "schedule": [
+        {
+          "effective_from": "2026-12-23",
+          "fresh_in": 0.834,
+          "cache_read": 0.042,
+          "output": 2.501,
+          "note": "OpenCode Go list rate"
+        }
+      ]
+    },
+    "go-hy4-flash": {
+      "label": "Tencent Hy4 Flash (OpenCode Go)",
+      "schedule": [
+        {
+          "effective_from": "2026-12-23",
+          "fresh_in": 0.07,
+          "cache_read": 0.003,
+          "output": 0.281,
+          "note": "OpenCode Go list rate"
+        }
+      ]
+    },
+    "go-kimi-k3.1-pro": {
+      "label": "Kimi K3.1 Pro (OpenCode Go)",
+      "schedule": [
+        {
+          "effective_from": "2026-12-23",
+          "fresh_in": 2.0,
+          "cache_read": 0.2,
+          "output": 10.0,
+          "note": "OpenCode Go list rate"
+        }
+      ]
+    },
+    "go-kimi-k3.2-flash": {
+      "label": "Kimi K3.2 Flash (OpenCode Go)",
+      "schedule": [
+        {
+          "effective_from": "2026-12-23",
+          "fresh_in": 0.3,
+          "cache_read": 0.006,
+          "output": 1.2,
+          "note": "OpenCode Go list rate"
+        }
+      ]
+    },
+    "go-minimax-m4": {
+      "label": "MiniMax M4 (OpenCode Go)",
+      "schedule": [
+        {
+          "effective_from": "2026-12-23",
+          "fresh_in": 0.8,
+          "cache_read": 0.05,
+          "output": 3.1,
+          "note": "OpenCode Go list rate"
         }
       ]
     },
