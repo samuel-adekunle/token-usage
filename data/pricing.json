@@ -3,8 +3,12 @@
   "currency": "USD",
   "unit": "per_1m_tokens",
   "exact": {
-    "gemini-pro-orchestrator-neon": "gemini-4-neon",
-    "gemini-pro-orchestrator": "gemini-4-carbon",
+    "anthropic/claude-haiku-5.5": "claude-haiku-5-5",
+    "anthropic/claude-opus-5.5": "claude-opus-5-5",
+    "anthropic/claude-sonnet-5.5": "claude-sonnet-5-5",
+    "anthropic/claude-sonnet-5.6": "claude-sonnet-5-6",
+    "deepseek-v4.1-flash-free": "deepseek-v4.1-flash",
+    "deepseek/deepseek-v4.1-flash-1214": "deepseek-v4.1-flash-1214",
     "gemini-flash-worker-agy": [
       {
         "effective_from": "2026-01-01",
@@ -15,17 +19,19 @@
         "family": "gemini-helium"
       }
     ],
-    "opencode/deepseek-v4.1-flash-free": "deepseek-v4.1-flash",
-    "deepseek-v4.1-flash-free": "deepseek-v4.1-flash",
-    "opencode/deepseek-v4.1-flash": "deepseek-v4.1-flash",
-    "opencode/hy4-flash-free": "hy4-flash",
+    "gemini-pro-orchestrator": "gemini-4-carbon",
+    "gemini-pro-orchestrator-neon": "gemini-4-neon",
+    "google/gemini-4-neon": "gemini-4-neon",
+    "google/gemini-helium": "gemini-helium",
     "hy4-flash-free": "hy4-flash",
-    "opencode/hy4-flash": "hy4-flash",
-    "tencent/hy4-flash": "hy4-flash",
-    "opencode/mimo-v2.6-flash-free": "mimo-v2.6-flash",
     "mimo-v2.6-flash-free": "mimo-v2.6-flash",
-    "opencode-go/deepseek-v4.1-flash": "go-deepseek-v4.1-flash",
+    "minimax/minimax-m4": "minimax-m4",
+    "mistralai/mistral-5-flash": "mistral-5-flash",
+    "moonshotai/kimi-k3.1-pro": "kimi-k3.1-pro",
+    "openai/gpt-6.1-sol": "gpt-6.1-sol",
+    "openai/gpt-6.1-terra": "gpt-6.1-terra",
     "opencode-go/deepseek-v4-pro": "go-deepseek-v4-pro",
+    "opencode-go/deepseek-v4.1-flash": "go-deepseek-v4.1-flash",
     "opencode-go/glm-5.3": "go-glm-5.3",
     "opencode-go/glm-5.3-flash": "go-glm-5.3-flash",
     "opencode-go/glm-5.4": "go-glm-5.4",
@@ -34,111 +40,222 @@
     "opencode-go/kimi-k3.1-pro": "go-kimi-k3.1-pro",
     "opencode-go/kimi-k3.2-flash": "go-kimi-k3.2-flash",
     "opencode-go/minimax-m4": "go-minimax-m4",
-    "xiaomi/mimo-v2.6-flash": "mimo-v2.6-flash",
-    "anthropic/claude-opus-5.5": "claude-opus-5-5",
-    "anthropic/claude-sonnet-5.5": "claude-sonnet-5-5",
-    "anthropic/claude-sonnet-5.6": "claude-sonnet-5-6",
-    "anthropic/claude-haiku-5.5": "claude-haiku-5-5",
-    "deepseek/deepseek-v4.1-flash-1214": "deepseek-v4.1-flash-1214",
-    "google/gemini-4-neon": "gemini-4-neon",
-    "google/gemini-helium": "gemini-helium",
-    "minimax/minimax-m4": "minimax-m4",
-    "mistralai/mistral-5-flash": "mistral-5-flash",
-    "moonshotai/kimi-k3.1-pro": "kimi-k3.1-pro",
-    "openai/gpt-6.1-sol": "gpt-6.1-sol",
-    "openai/gpt-6.1-terra": "gpt-6.1-terra",
+    "opencode/deepseek-v4.1-flash": "deepseek-v4.1-flash",
+    "opencode/deepseek-v4.1-flash-free": "deepseek-v4.1-flash",
+    "opencode/hy4-flash": "hy4-flash",
+    "opencode/hy4-flash-free": "hy4-flash",
+    "opencode/mimo-v2.6-flash-free": "mimo-v2.6-flash",
+    "tencent/hy4-flash": "hy4-flash",
     "x-ai/grok-4.7": "grok-4.7",
+    "xiaomi/mimo-v2.6-flash": "mimo-v2.6-flash",
     "z-ai/glm-5.3-flash": "glm-5.3-flash",
     "z-ai/glm-5.4": "glm-5.4"
   },
   "models": {
-    "gemini-4-carbon": {
-      "label": "Gemini 4 Carbon",
+    "claude-haiku-5-5": {
+      "label": "Claude Haiku 5.5",
       "upstream": {
-        "provider": "opencode",
-        "id": "gemini-4-carbon"
+        "provider": "models.dev",
+        "id": "openrouter/anthropic/claude-haiku-5.5"
       },
       "schedule": [
         {
           "effective_from": "2026-01-01",
-          "fresh_in": 2.0,
+          "fresh_in": 0.1,
+          "cache_write": 0.125,
+          "cache_read": 0.01,
+          "output": 0.5
+        }
+      ]
+    },
+    "claude-opus-5-5": {
+      "label": "Claude Opus 5.5",
+      "upstream": {
+        "provider": "opencode",
+        "id": "claude-opus-5-5"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-01-01",
+          "fresh_in": 4,
+          "cache_write": 5,
+          "cache_read": 0.2,
+          "output": 20
+        }
+      ]
+    },
+    "claude-sonnet-5-5": {
+      "label": "Claude Sonnet 5.5",
+      "upstream": {
+        "provider": "opencode",
+        "id": "claude-sonnet-5-5"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-01-01",
+          "fresh_in": 2,
+          "cache_write": 2.5,
           "cache_read": 0.1,
-          "output": 10.0,
-          "note": "Introductory 50% promo rate through 2026-11-30"
+          "output": 10
+        }
+      ]
+    },
+    "claude-sonnet-5-6": {
+      "label": "Claude Sonnet 5.6",
+      "upstream": {
+        "provider": "models.dev",
+        "id": "openrouter/anthropic/claude-sonnet-5.6"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-12-21",
+          "fresh_in": 2,
+          "cache_write": 2.5,
+          "cache_read": 0.1,
+          "output": 10
+        }
+      ]
+    },
+    "deepseek-v4.1-flash": {
+      "label": "DeepSeek V4.1 Flash",
+      "upstream": {
+        "provider": "opencode",
+        "id": "deepseek-v4.1-flash"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-01-01",
+          "fresh_in": 0.12,
+          "cache_read": 0.0024,
+          "output": 0.48,
+          "note": "OpenCode Console 60% promo rate off $0.30/$0.006/$1.20 list"
+        }
+      ]
+    },
+    "deepseek-v4.1-flash-1214": {
+      "label": "DeepSeek V4.1 Flash (OpenRouter)",
+      "upstream": {
+        "provider": "models.dev",
+        "id": "openrouter/deepseek/deepseek-v4.1-flash-1214"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-01-01",
+          "fresh_in": 0.034,
+          "cache_read": 0.0165,
+          "output": 0.6
         },
         {
-          "effective_from": "2026-12-01",
-          "fresh_in": 4.0,
-          "cache_read": 0.2,
-          "output": 20.0,
-          "note": "Standard paid tier"
-        }
-      ]
-    },
-    "gemini-4-argon": {
-      "label": "Gemini 4 Argon",
-      "upstream": {
-        "provider": "opencode",
-        "id": "gemini-4-argon"
-      },
-      "schedule": [
-        {
-          "effective_from": "2026-01-01",
-          "fresh_in": 2.0,
-          "cache_read": 0.1,
-          "output": 10.0,
-          "note": "Introductory 50% promo rate through 2026-11-30"
+          "effective_from": "2026-12-23",
+          "fresh_in": 0.15,
+          "cache_read": 0.003,
+          "output": 0.6,
+          "note": "Auto-detected upstream update (models.dev:openrouter/deepseek/deepseek-v4.1-flash-1214)"
         },
         {
-          "effective_from": "2026-12-01",
-          "fresh_in": 4.0,
-          "cache_read": 0.2,
-          "output": 20.0,
-          "note": "Standard paid tier"
+          "effective_from": "2026-12-25",
+          "fresh_in": 0.013,
+          "cache_read": 0.006,
+          "output": 0.21,
+          "note": "Synced from upstream (models.dev:openrouter/deepseek/deepseek-v4.1-flash-1214)"
         }
       ]
     },
-    "gemini-4-neon": {
-      "label": "Gemini 4 Neon",
-      "upstream": {
-        "provider": "opencode",
-        "id": "gemini-4-neon"
-      },
+    "gemini-3.1-flash-lite": {
+      "label": "Gemini 3.1 Flash-Lite",
       "schedule": [
         {
           "effective_from": "2026-01-01",
-          "fresh_in": 3.0,
-          "cache_read": 0.15,
-          "output": 15.0
+          "fresh_in": 0.25,
+          "cache_read": 0.025,
+          "output": 1.5
         }
       ]
     },
-    "gemini-helium": {
-      "label": "Gemini Helium",
+    "gemini-3.1-pro": {
+      "label": "Gemini 3.1 Pro",
+      "schedule": [
+        {
+          "effective_from": "2026-01-01",
+          "fresh_in": 2,
+          "cache_read": 0.2,
+          "output": 12,
+          "over_200k": {
+            "fresh_in": 4,
+            "cache_read": 0.4,
+            "output": 18
+          }
+        }
+      ]
+    },
+    "gemini-3.5-flash": {
+      "label": "Gemini 3.5 Flash",
       "upstream": {
         "provider": "opencode",
-        "id": "gemini-helium"
+        "id": "gemini-3.5-flash"
       },
       "schedule": [
         {
           "effective_from": "2026-01-01",
           "fresh_in": 1.5,
+          "cache_read": 0.15,
+          "output": 9
+        }
+      ]
+    },
+    "gemini-3.5-flash-lite": {
+      "label": "Gemini 3.5 Flash-Lite",
+      "upstream": {
+        "provider": "opencode",
+        "id": "gemini-3.5-flash-lite"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-01-01",
+          "fresh_in": 0.3,
+          "cache_read": 0.03,
+          "output": 2.5
+        }
+      ]
+    },
+    "gemini-3.6-flash": {
+      "label": "Gemini 3.6 Flash",
+      "upstream": {
+        "provider": "opencode",
+        "id": "gemini-3.6-flash"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-01-01",
+          "fresh_in": 0.75,
           "cache_read": 0.075,
+          "output": 3.75
+        },
+        {
+          "effective_from": "2027-01-01",
+          "fresh_in": 1.5,
+          "cache_read": 0.15,
           "output": 7.5
         }
       ]
     },
-    "gemini-4-hydrogen": {
-      "label": "Gemini 4 Hydrogen",
+    "gemini-3.7-flash": {
+      "label": "Gemini 3.7 Flash",
       "upstream": {
         "provider": "opencode",
-        "id": "gemini-4-hydrogen"
+        "id": "gemini-3.7-flash"
       },
       "schedule": [
         {
           "effective_from": "2026-01-01",
-          "fresh_in": 1.5,
+          "fresh_in": 0.75,
           "cache_read": 0.075,
+          "output": 3.75
+        },
+        {
+          "effective_from": "2027-01-01",
+          "fresh_in": 1.5,
+          "cache_read": 0.15,
           "output": 7.5
         }
       ]
@@ -166,198 +283,131 @@
         }
       ]
     },
-    "gemini-3.7-flash": {
-      "label": "Gemini 3.7 Flash",
+    "gemini-4-argon": {
+      "label": "Gemini 4 Argon",
       "upstream": {
         "provider": "opencode",
-        "id": "gemini-3.7-flash"
+        "id": "gemini-4-argon"
       },
       "schedule": [
         {
           "effective_from": "2026-01-01",
-          "fresh_in": 0.75,
-          "cache_read": 0.075,
-          "output": 3.75
+          "fresh_in": 2,
+          "cache_read": 0.1,
+          "output": 10,
+          "note": "Introductory 50% promo rate through 2026-11-30"
         },
         {
-          "effective_from": "2027-01-01",
+          "effective_from": "2026-12-01",
+          "fresh_in": 4,
+          "cache_read": 0.2,
+          "output": 20,
+          "note": "Standard paid tier"
+        }
+      ]
+    },
+    "gemini-4-carbon": {
+      "label": "Gemini 4 Carbon",
+      "upstream": {
+        "provider": "opencode",
+        "id": "gemini-4-carbon"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-01-01",
+          "fresh_in": 2,
+          "cache_read": 0.1,
+          "output": 10,
+          "note": "Introductory 50% promo rate through 2026-11-30"
+        },
+        {
+          "effective_from": "2026-12-01",
+          "fresh_in": 4,
+          "cache_read": 0.2,
+          "output": 20,
+          "note": "Standard paid tier"
+        }
+      ]
+    },
+    "gemini-4-hydrogen": {
+      "label": "Gemini 4 Hydrogen",
+      "upstream": {
+        "provider": "opencode",
+        "id": "gemini-4-hydrogen"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-01-01",
           "fresh_in": 1.5,
-          "cache_read": 0.15,
+          "cache_read": 0.075,
           "output": 7.5
         }
       ]
     },
-    "gemini-3.6-flash": {
-      "label": "Gemini 3.6 Flash",
+    "gemini-4-neon": {
+      "label": "Gemini 4 Neon",
       "upstream": {
         "provider": "opencode",
-        "id": "gemini-3.6-flash"
+        "id": "gemini-4-neon"
       },
       "schedule": [
         {
           "effective_from": "2026-01-01",
-          "fresh_in": 0.75,
-          "cache_read": 0.075,
-          "output": 3.75
-        },
-        {
-          "effective_from": "2027-01-01",
-          "fresh_in": 1.5,
+          "fresh_in": 3,
           "cache_read": 0.15,
+          "output": 15
+        }
+      ]
+    },
+    "gemini-helium": {
+      "label": "Gemini Helium",
+      "upstream": {
+        "provider": "opencode",
+        "id": "gemini-helium"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-01-01",
+          "fresh_in": 1.5,
+          "cache_read": 0.075,
           "output": 7.5
         }
       ]
     },
-    "gemini-3.5-flash-lite": {
-      "label": "Gemini 3.5 Flash-Lite",
-      "upstream": {
-        "provider": "opencode",
-        "id": "gemini-3.5-flash-lite"
-      },
-      "schedule": [
-        {
-          "effective_from": "2026-01-01",
-          "fresh_in": 0.3,
-          "cache_read": 0.03,
-          "output": 2.5
-        }
-      ]
-    },
-    "gemini-3.5-flash": {
-      "label": "Gemini 3.5 Flash",
-      "upstream": {
-        "provider": "opencode",
-        "id": "gemini-3.5-flash"
-      },
-      "schedule": [
-        {
-          "effective_from": "2026-01-01",
-          "fresh_in": 1.5,
-          "cache_read": 0.15,
-          "output": 9.0
-        }
-      ]
-    },
-    "gemini-3.1-pro": {
-      "label": "Gemini 3.1 Pro",
-      "schedule": [
-        {
-          "effective_from": "2026-01-01",
-          "fresh_in": 2.0,
-          "cache_read": 0.2,
-          "output": 12.0,
-          "over_200k": {
-            "fresh_in": 4.0,
-            "cache_read": 0.4,
-            "output": 18.0
-          }
-        }
-      ]
-    },
-    "gemini-3.1-flash-lite": {
-      "label": "Gemini 3.1 Flash-Lite",
-      "schedule": [
-        {
-          "effective_from": "2026-01-01",
-          "fresh_in": 0.25,
-          "cache_read": 0.025,
-          "output": 1.5
-        }
-      ]
-    },
-    "claude-opus-5-5": {
-      "label": "Claude Opus 5.5",
-      "upstream": {
-        "provider": "opencode",
-        "id": "claude-opus-5-5"
-      },
-      "schedule": [
-        {
-          "effective_from": "2026-01-01",
-          "fresh_in": 4.0,
-          "cache_write": 5.0,
-          "cache_read": 0.2,
-          "output": 20.0
-        }
-      ]
-    },
-    "claude-sonnet-5-5": {
-      "label": "Claude Sonnet 5.5",
-      "upstream": {
-        "provider": "opencode",
-        "id": "claude-sonnet-5-5"
-      },
-      "schedule": [
-        {
-          "effective_from": "2026-01-01",
-          "fresh_in": 2.0,
-          "cache_write": 2.5,
-          "cache_read": 0.1,
-          "output": 10.0
-        }
-      ]
-    },
-    "claude-sonnet-5-6": {
-      "label": "Claude Sonnet 5.6",
+    "glm-5.3-flash": {
+      "label": "GLM-5.3 Flash",
       "upstream": {
         "provider": "models.dev",
-        "id": "openrouter/anthropic/claude-sonnet-5.6"
-      },
-      "schedule": [
-        {
-          "effective_from": "2026-12-21",
-          "fresh_in": 2.0,
-          "cache_write": 2.5,
-          "cache_read": 0.1,
-          "output": 10.0
-        }
-      ]
-    },
-    "deepseek-v4.1-flash": {
-      "label": "DeepSeek V4.1 Flash",
-      "upstream": {
-        "provider": "opencode",
-        "id": "deepseek-v4.1-flash"
+        "id": "openrouter/z-ai/glm-5.3-flash"
       },
       "schedule": [
         {
           "effective_from": "2026-01-01",
-          "fresh_in": 0.12,
-          "cache_read": 0.0024,
-          "output": 0.48,
-          "note": "OpenCode Console 60% promo rate off $0.30/$0.006/$1.20 list"
-        }
-      ]
-    },
-    "hy4-flash": {
-      "label": "Tencent Hy4 Flash",
-      "upstream": {
-        "provider": "models.dev",
-        "id": "commandcode/tencent/hy4-flash"
-      },
-      "schedule": [
-        {
-          "effective_from": "2026-01-01",
-          "fresh_in": 0.07,
-          "cache_read": 0.003,
-          "output": 0.281,
-          "note": "Upstream PAYG list rate (models.dev tencent/hy4-flash)"
-        }
-      ]
-    },
-    "go-deepseek-v4.1-flash": {
-      "label": "DeepSeek V4.1 Flash (OpenCode Go)",
-      "upstream": {
-        "provider": "opencode-go",
-        "id": "deepseek-v4.1-flash"
-      },
-      "schedule": [
+          "fresh_in": 0.042,
+          "cache_read": 0.041,
+          "output": 0.184
+        },
         {
           "effective_from": "2026-12-23",
-          "fresh_in": 0.15,
-          "cache_read": 0.003,
-          "output": 0.6,
-          "note": "OpenCode Go list rate"
+          "fresh_in": 0.075,
+          "cache_read": 0.015,
+          "output": 0.25,
+          "note": "Auto-detected upstream update (models.dev:openrouter/z-ai/glm-5.3-flash)"
+        }
+      ]
+    },
+    "glm-5.4": {
+      "label": "GLM-5.4",
+      "upstream": {
+        "provider": "models.dev",
+        "id": "openrouter/z-ai/glm-5.4"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-01-01",
+          "fresh_in": 1.4,
+          "cache_read": 0.26,
+          "output": 4.4
         }
       ]
     },
@@ -373,6 +423,22 @@
           "fresh_in": 0.66,
           "cache_read": 0.022,
           "output": 1.98,
+          "note": "OpenCode Go list rate"
+        }
+      ]
+    },
+    "go-deepseek-v4.1-flash": {
+      "label": "DeepSeek V4.1 Flash (OpenCode Go)",
+      "upstream": {
+        "provider": "opencode-go",
+        "id": "deepseek-v4.1-flash"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-12-23",
+          "fresh_in": 0.15,
+          "cache_read": 0.003,
+          "output": 0.6,
           "note": "OpenCode Go list rate"
         }
       ]
@@ -466,9 +532,9 @@
       "schedule": [
         {
           "effective_from": "2026-12-23",
-          "fresh_in": 2.0,
+          "fresh_in": 2,
           "cache_read": 0.2,
-          "output": 10.0,
+          "output": 10,
           "note": "OpenCode Go list rate"
         }
       ]
@@ -505,46 +571,135 @@
         }
       ]
     },
-    "vllm/": {
-      "label": "Self-hosted vLLM",
-      "schedule": [
-        {
-          "effective_from": "2026-01-01",
-          "fresh_in": 0.0,
-          "cache_read": 0.0,
-          "output": 0.0,
-          "note": "Self-hosted vLLM endpoint; $0/token API cost"
-        }
-      ]
-    },
-    "claude-haiku-5-5": {
-      "label": "Claude Haiku 5.5",
+    "gpt-6.1-sol": {
+      "label": "GPT-6.1 Sol",
       "upstream": {
         "provider": "models.dev",
-        "id": "openrouter/anthropic/claude-haiku-5.5"
+        "id": "openrouter/openai/gpt-6.1-sol"
       },
       "schedule": [
         {
           "effective_from": "2026-01-01",
-          "fresh_in": 0.1,
-          "cache_write": 0.125,
-          "cache_read": 0.01,
-          "output": 0.5
+          "fresh_in": 2,
+          "cache_write": 2.5,
+          "cache_read": 0.1,
+          "output": 10,
+          "over_200k": {
+            "fresh_in": 4,
+            "cache_write": 5,
+            "cache_read": 0.2,
+            "output": 15
+          }
         }
       ]
     },
-    "deepseek-v4.1-flash-1214": {
-      "label": "DeepSeek V4.1 Flash (OpenRouter)",
+    "gpt-6.1-terra": {
+      "label": "GPT-6.1 Terra",
       "upstream": {
         "provider": "models.dev",
-        "id": "openrouter/deepseek/deepseek-v4.1-flash-1214"
+        "id": "openrouter/openai/gpt-6.1-terra"
       },
       "schedule": [
         {
           "effective_from": "2026-01-01",
-          "fresh_in": 0.034,
-          "cache_read": 0.0165,
-          "output": 0.6
+          "fresh_in": 1,
+          "cache_write": 1.25,
+          "cache_read": 0.05,
+          "output": 5,
+          "over_200k": {
+            "fresh_in": 2,
+            "cache_write": 2.5,
+            "cache_read": 0.1,
+            "output": 7.5
+          }
+        }
+      ]
+    },
+    "grok-4.7": {
+      "label": "Grok 4.7",
+      "upstream": {
+        "provider": "models.dev",
+        "id": "openrouter/x-ai/grok-4.7"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-01-01",
+          "fresh_in": 2,
+          "cache_read": 0.5,
+          "output": 6,
+          "over_200k": {
+            "fresh_in": 4,
+            "cache_read": 1,
+            "output": 12
+          }
+        }
+      ]
+    },
+    "hy4-flash": {
+      "label": "Tencent Hy4 Flash",
+      "upstream": {
+        "provider": "models.dev",
+        "id": "commandcode/tencent/hy4-flash"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-01-01",
+          "fresh_in": 0.07,
+          "cache_read": 0.003,
+          "output": 0.281,
+          "note": "Upstream PAYG list rate (models.dev tencent/hy4-flash)"
+        }
+      ]
+    },
+    "kimi-k3.1-pro": {
+      "label": "Kimi K3.1 Pro",
+      "upstream": {
+        "provider": "models.dev",
+        "id": "openrouter/moonshotai/kimi-k3.1-pro"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-01-01",
+          "fresh_in": 0.207,
+          "cache_read": 0.155,
+          "output": 8.1
+        },
+        {
+          "effective_from": "2026-12-21",
+          "fresh_in": 0.2298,
+          "cache_read": 0.17205,
+          "output": 8.991,
+          "note": "Auto-detected upstream update (models.dev:openrouter/moonshotai/kimi-k3.1-pro)"
+        },
+        {
+          "effective_from": "2026-12-23",
+          "fresh_in": 1.41,
+          "cache_read": 0.141,
+          "output": 7.087,
+          "note": "Auto-detected upstream update (models.dev:openrouter/moonshotai/kimi-k3.1-pro)"
+        },
+        {
+          "effective_from": "2026-12-25",
+          "fresh_in": 0.3,
+          "cache_read": 0.15,
+          "output": 8,
+          "note": "Auto-detected upstream update (models.dev:openrouter/moonshotai/kimi-k3.1-pro)"
+        }
+      ]
+    },
+    "mimo-v2.6-flash": {
+      "label": "MiMo V2.6 Flash",
+      "upstream": {
+        "provider": "models.dev",
+        "id": "xiaomi/mimo-v2.6-flash"
+      },
+      "schedule": [
+        {
+          "effective_from": "2026-01-01",
+          "fresh_in": 0.14,
+          "cache_read": 0.0028,
+          "output": 0.28,
+          "note": "Upstream PAYG list rate (models.dev xiaomi/mimo-v2.6-flash)"
         }
       ]
     },
@@ -578,128 +733,15 @@
         }
       ]
     },
-    "kimi-k3.1-pro": {
-      "label": "Kimi K3.1 Pro",
-      "upstream": {
-        "provider": "models.dev",
-        "id": "openrouter/moonshotai/kimi-k3.1-pro"
-      },
+    "vllm/": {
+      "label": "Self-hosted vLLM",
       "schedule": [
         {
           "effective_from": "2026-01-01",
-          "fresh_in": 0.207,
-          "cache_read": 0.155,
-          "output": 8.1
-        }
-      ]
-    },
-    "gpt-6.1-sol": {
-      "label": "GPT-6.1 Sol",
-      "upstream": {
-        "provider": "models.dev",
-        "id": "openrouter/openai/gpt-6.1-sol"
-      },
-      "schedule": [
-        {
-          "effective_from": "2026-01-01",
-          "fresh_in": 2.0,
-          "cache_write": 2.5,
-          "cache_read": 0.1,
-          "output": 10.0,
-          "over_200k": {
-            "fresh_in": 4.0,
-            "cache_write": 5.0,
-            "cache_read": 0.2,
-            "output": 15.0
-          }
-        }
-      ]
-    },
-    "gpt-6.1-terra": {
-      "label": "GPT-6.1 Terra",
-      "upstream": {
-        "provider": "models.dev",
-        "id": "openrouter/openai/gpt-6.1-terra"
-      },
-      "schedule": [
-        {
-          "effective_from": "2026-01-01",
-          "fresh_in": 1.0,
-          "cache_write": 1.25,
-          "cache_read": 0.05,
-          "output": 5.0,
-          "over_200k": {
-            "fresh_in": 2.0,
-            "cache_write": 2.5,
-            "cache_read": 0.1,
-            "output": 7.5
-          }
-        }
-      ]
-    },
-    "grok-4.7": {
-      "label": "Grok 4.7",
-      "upstream": {
-        "provider": "models.dev",
-        "id": "openrouter/x-ai/grok-4.7"
-      },
-      "schedule": [
-        {
-          "effective_from": "2026-01-01",
-          "fresh_in": 2.0,
-          "cache_read": 0.5,
-          "output": 6.0,
-          "over_200k": {
-            "fresh_in": 4.0,
-            "cache_read": 1.0,
-            "output": 12.0
-          }
-        }
-      ]
-    },
-    "glm-5.3-flash": {
-      "label": "GLM-5.3 Flash",
-      "upstream": {
-        "provider": "models.dev",
-        "id": "openrouter/z-ai/glm-5.3-flash"
-      },
-      "schedule": [
-        {
-          "effective_from": "2026-01-01",
-          "fresh_in": 0.042,
-          "cache_read": 0.041,
-          "output": 0.184
-        }
-      ]
-    },
-    "glm-5.4": {
-      "label": "GLM-5.4",
-      "upstream": {
-        "provider": "models.dev",
-        "id": "openrouter/z-ai/glm-5.4"
-      },
-      "schedule": [
-        {
-          "effective_from": "2026-01-01",
-          "fresh_in": 1.4,
-          "cache_read": 0.26,
-          "output": 4.4
-        }
-      ]
-    },
-    "mimo-v2.6-flash": {
-      "label": "MiMo V2.6 Flash",
-      "upstream": {
-        "provider": "models.dev",
-        "id": "xiaomi/mimo-v2.6-flash"
-      },
-      "schedule": [
-        {
-          "effective_from": "2026-01-01",
-          "fresh_in": 0.14,
-          "cache_read": 0.0028,
-          "output": 0.28,
-          "note": "Upstream PAYG list rate (models.dev xiaomi/mimo-v2.6-flash)"
+          "fresh_in": 0,
+          "cache_read": 0,
+          "output": 0,
+          "note": "Self-hosted vLLM endpoint; $0/token API cost"
         }
       ]
     }
