@@ -158,6 +158,20 @@
           "cache_read": 0.006,
           "output": 0.21,
           "note": "Synced from upstream (models.dev:openrouter/deepseek/deepseek-v4.1-flash-1214)"
+        },
+        {
+          "effective_from": "2026-12-26",
+          "fresh_in": 0.02,
+          "cache_read": 0.018,
+          "output": 0.1,
+          "note": "Auto-detected upstream update (models.dev:openrouter/deepseek/deepseek-v4.1-flash-1214)"
+        },
+        {
+          "effective_from": "2026-12-29",
+          "fresh_in": 0.015,
+          "cache_read": 0.0003,
+          "output": 0.06,
+          "note": "Synced from upstream (models.dev:openrouter/deepseek/deepseek-v4.1-flash-1214)"
         }
       ]
     },
