@@ -57,7 +57,7 @@ func TestStoreMaterializationAndRollups(t *testing.T) {
 	steps := []types.StepRecord{
 		{
 			Source: "antigravity", CID: "conv-1", DisplayID: "conv-1",
-			TsMs: time.Date(2026, 12, 18, 10, 0, 0, 0, time.UTC).UnixMilli(),
+			TsMs:  time.Date(2026, 12, 18, 10, 0, 0, 0, time.UTC).UnixMilli(),
 			TsISO: "2026-12-18T10:00:00Z", DayKey: "2026-12-18", ISOWeek: "2026-W51",
 			Weekday: 4, Hour: 10, FreshIn: 1000, CacheRead: 9000, Output: 500,
 			Total: 10500, NonCached: 1500, Depth: 0, Title: "Test Conv",
@@ -67,7 +67,7 @@ func TestStoreMaterializationAndRollups(t *testing.T) {
 		},
 		{
 			Source: "opencode", CID: "oc:sess-1", DisplayID: "sess-1",
-			TsMs: time.Date(2026, 12, 20, 14, 0, 0, 0, time.UTC).UnixMilli(),
+			TsMs:  time.Date(2026, 12, 20, 14, 0, 0, 0, time.UTC).UnixMilli(),
 			TsISO: "2026-12-20T14:00:00Z", DayKey: "2026-12-20", ISOWeek: "2026-W51",
 			Weekday: 6, Hour: 14, FreshIn: 2000, CacheRead: 8000, Output: 1000,
 			Total: 11000, NonCached: 3000, IsSubagent: true, Depth: 1, Title: "OC Subagent",

@@ -105,7 +105,7 @@ func TestDashboardHTTPServer(t *testing.T) {
 		DBPath:         filepath.Join(tmp, "telemetry.db"),
 		AllowedOrigins: "https://tokens.example.com/",
 		PublicURL:      "https://tokens.example.com/",
-		Quiet:        true,
+		Quiet:          true,
 		OnRefresh: func(_ context.Context) (types.DashboardPayload, types.RefreshResult, error) {
 			cur := inFlight.Add(1)
 			for {

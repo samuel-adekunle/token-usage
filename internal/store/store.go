@@ -383,14 +383,14 @@ func QueryDashboardSliceWindow(
 
 	// Summary aggregate query.
 	var (
-		grandCalls, convsCount, agyConvs, ocConvs               int64
-		grandIn, grandCr, grandOut, grandTotal, grandNc         int64
-		grandSubagentTotal                                      int64
-		grandCostIn, grandCostCr, grandCostOut, grandCostSaved  float64
-		grandPricedTokens                                       int64
-		cpCalls, cpIn, cpCr, cpOut                              int64
-		labeledTotal, unlabeledTotal, unlabeledCalls            int64
-		earliestMs, latestMs, modelLabelStartMs                 sql.NullInt64
+		grandCalls, convsCount, agyConvs, ocConvs              int64
+		grandIn, grandCr, grandOut, grandTotal, grandNc        int64
+		grandSubagentTotal                                     int64
+		grandCostIn, grandCostCr, grandCostOut, grandCostSaved float64
+		grandPricedTokens                                      int64
+		cpCalls, cpIn, cpCr, cpOut                             int64
+		labeledTotal, unlabeledTotal, unlabeledCalls           int64
+		earliestMs, latestMs, modelLabelStartMs                sql.NullInt64
 	)
 	summaryQuery := fmt.Sprintf(`
 		SELECT
@@ -564,10 +564,10 @@ func QueryDashboardSliceWindow(
 	rolling := map[string]types.RollingWindowItem{}
 	for rollRows.Next() {
 		var (
-			days                                             int
-			rCalls, rConvs, rIn, rCr, rOut, rTotal, rNc      int64
-			rCin, rCcr, rCout, rCsaved                       float64
-			rPriced                                          int64
+			days                                        int
+			rCalls, rConvs, rIn, rCr, rOut, rTotal, rNc int64
+			rCin, rCcr, rCout, rCsaved                  float64
+			rPriced                                     int64
 		)
 		if err := rollRows.Scan(&days, &rCalls, &rConvs, &rIn, &rCr, &rOut, &rTotal, &rNc, &rCin, &rCcr, &rCout, &rCsaved, &rPriced); err != nil {
 			_ = rollRows.Close()
